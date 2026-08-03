@@ -1,0 +1,9 @@
+{
+  "name": "checkout-e2e-skill",
+  "private": true,
+  "version": "1.0.0",
+  "description": "固定流程的結帳 E2E 測試腳本（登入 -> 加入購物車 -> 結帳 -> 綠界網路ATM/台灣土地銀行 -> 付款成功）",
+  "dependencies": {
+    "playwright": "1.62.1"
+  }
+}

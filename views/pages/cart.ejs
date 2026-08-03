@@ -1,0 +1,107 @@
+<div id="app" class="max-w-7xl mx-auto px-6 md:px-16 py-10">
+  <div class="flex items-center gap-3 mb-8">
+    <%- include('../partials/stamp', { stampClass: 'w-6 h-6' }) %>
+    <h1 class="font-display text-2xl font-semibold text-ink">購物車 · 尚未寄出的花信</h1>
+  </div>
+
+  <div v-if="loading" class="flex justify-center py-20">
+    <div class="w-7 h-7 border-2 border-camellia border-t-transparent rounded-full animate-spin"></div>
+  </div>
+
+  <div v-else-if="items.length === 0" class="text-center py-20">
+    <p class="text-ink mb-1">購物車是空的</p>
+    <p class="text-clay text-sm mb-6">快去挑選喜歡的花束吧！</p>
+    <a href="/" class="inline-block border border-ink text-ink px-6 py-2.5 text-sm font-semibold hover:bg-ink hover:text-paper transition-colors">去逛逛</a>
+  </div>
+
+  <template v-else>
+    <!-- Free shipping banner -->
+    <div class="flex items-center gap-2.5 border border-hairline bg-paper-raised px-5 py-3.5 mb-8 text-sm" :class="total < 500 ? 'text-camellia' : 'text-moss'">
+      <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+      <span v-if="total < 500">再加購 NT$ {{ (500 - total).toLocaleString() }}，即可享免運優惠</span>
+      <span v-else>已達免運門檻！</span>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-14 items-start">
+      <!-- Cart Items -->
+      <div class="w-full">
+        <div
+          v-for="(item, idx) in items"
+          :key="item.id"
+          class="flex items-center gap-6 py-6 border-hairline"
+          :class="idx === 0 ? 'border-t border-b' : 'border-b'"
+        >
+          <img
+            :src="item.product.image_url || 'https://images.unsplash.com/photo-1490750967868-88aa4f44baee?w=100'"
+            :alt="item.product.name"
+            class="w-[88px] h-[88px] object-cover shrink-0"
+          />
+          <div class="flex-1 min-w-0">
+            <h3 class="font-display text-base text-ink truncate mb-1">{{ item.product.name }}</h3>
+            <p class="text-camellia text-sm">NT$ {{ item.product.price.toLocaleString() }}</p>
+          </div>
+
+          <div class="flex items-center border border-ink shrink-0">
+            <button
+              @click="updateQuantity(item.id, item.quantity - 1)"
+              :disabled="item.quantity <= 1"
+              class="w-8 h-8 flex items-center justify-center hover:bg-paper-raised text-ink text-sm disabled:opacity-40"
+            >–</button>
+            <span class="w-9 h-8 flex items-center justify-center text-sm border-x border-hairline">{{ item.quantity }}</span>
+            <button
+              @click="updateQuantity(item.id, item.quantity + 1)"
+              :disabled="item.quantity >= item.product.stock"
+              class="w-8 h-8 flex items-center justify-center hover:bg-paper-raised text-ink text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            >+</button>
+          </div>
+
+          <p class="text-ink font-bold text-sm w-24 text-right shrink-0">
+            NT$ {{ (item.product.price * item.quantity).toLocaleString() }}
+          </p>
+
+          <button @click="confirmDelete(item.id)" class="text-clay hover:text-camellia transition-colors shrink-0" aria-label="移除">
+            <svg viewBox="0 0 20 20" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="w-full lg:w-[360px] shrink-0 bg-paper-raised border border-hairline p-7 lg:sticky lg:top-28">
+        <h2 class="font-display text-base font-semibold text-ink mb-5">訂單摘要</h2>
+        <div class="flex justify-between items-center mb-2.5 text-sm">
+          <span class="text-clay">商品小計</span>
+          <span class="text-ink">NT$ {{ total.toLocaleString() }}</span>
+        </div>
+        <div class="flex justify-between items-center mb-5 text-sm">
+          <span class="text-clay">運費</span>
+          <span class="text-ink">{{ total >= 500 ? '免運' : 'NT$ 150' }}</span>
+        </div>
+        <div class="border-t border-hairline pt-4 flex justify-between items-center mb-5">
+          <span class="font-bold text-ink text-sm">總計</span>
+          <span class="font-bold text-xl text-camellia">
+            NT$ {{ (total + (total >= 500 ? 0 : 150)).toLocaleString() }}
+          </span>
+        </div>
+        <button
+          @click="goCheckout"
+          class="w-full bg-camellia text-paper-raised py-3.5 text-sm font-semibold tracking-wide hover:bg-camellia-dark transition-colors"
+        >
+          前往結帳
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <!-- Confirm Dialog -->
+  <div v-if="confirmVisible" class="fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-ink/40" @click="confirmVisible = false"></div>
+    <div class="relative bg-paper-raised border border-hairline w-full max-w-sm mx-4 p-8 text-center">
+      <h3 class="font-display text-lg font-semibold text-ink mb-2">確認移除</h3>
+      <p class="text-clay text-sm mb-7">確定要從購物車中移除這個商品嗎？</p>
+      <div class="flex gap-3 justify-center">
+        <button @click="confirmVisible = false" class="px-5 py-2.5 text-sm border border-hairline text-ink hover:bg-paper">取消</button>
+        <button @click="handleDelete" class="px-5 py-2.5 text-sm bg-camellia text-paper-raised hover:bg-camellia-dark">確認移除</button>
+      </div>
+    </div>
+  </div>
+</div>

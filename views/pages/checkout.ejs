@@ -1,0 +1,86 @@
+<div id="app" class="max-w-7xl mx-auto px-6 md:px-16 py-10">
+  <div class="flex items-center gap-3 mb-8">
+    <%- include('../partials/stamp', { stampClass: 'w-6 h-6' }) %>
+    <h1 class="font-display text-2xl font-semibold text-ink">結帳 · 填寫收信人資訊</h1>
+  </div>
+
+  <div v-if="loading" class="flex justify-center py-20">
+    <div class="w-7 h-7 border-2 border-camellia border-t-transparent rounded-full animate-spin"></div>
+  </div>
+
+  <div v-else class="flex flex-col lg:flex-row gap-14 items-start">
+    <!-- Left: Form -->
+    <div class="w-full lg:flex-1 bg-paper-raised border border-hairline p-8">
+      <h2 class="font-display text-base font-semibold text-ink mb-6">收件資訊</h2>
+      <div class="space-y-6">
+        <div>
+          <label class="block text-xs text-clay mb-1.5">收件人姓名</label>
+          <input
+            v-model="form.recipientName"
+            type="text"
+            placeholder="請輸入收件人姓名"
+            class="w-full bg-transparent border-b px-1 py-2 text-sm text-ink placeholder:text-clay-light focus:outline-none focus:border-camellia transition-colors"
+            :class="errors.recipientName ? 'border-camellia' : 'border-ink'"
+          />
+          <p v-if="errors.recipientName" class="text-camellia text-xs mt-1.5">{{ errors.recipientName }}</p>
+        </div>
+        <div>
+          <label class="block text-xs text-clay mb-1.5">Email</label>
+          <input
+            v-model="form.recipientEmail"
+            type="email"
+            placeholder="請輸入 Email"
+            class="w-full bg-transparent border-b px-1 py-2 text-sm text-ink placeholder:text-clay-light focus:outline-none focus:border-camellia transition-colors"
+            :class="errors.recipientEmail ? 'border-camellia' : 'border-ink'"
+          />
+          <p v-if="errors.recipientEmail" class="text-camellia text-xs mt-1.5">{{ errors.recipientEmail }}</p>
+        </div>
+        <div>
+          <label class="block text-xs text-clay mb-1.5">收件地址</label>
+          <input
+            v-model="form.recipientAddress"
+            type="text"
+            placeholder="請輸入收件地址"
+            class="w-full bg-transparent border-b px-1 py-2 text-sm text-ink placeholder:text-clay-light focus:outline-none focus:border-camellia transition-colors"
+            :class="errors.recipientAddress ? 'border-camellia' : 'border-ink'"
+          />
+          <p v-if="errors.recipientAddress" class="text-camellia text-xs mt-1.5">{{ errors.recipientAddress }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Summary -->
+    <div class="w-full lg:w-[360px] shrink-0 bg-paper-raised border border-hairline p-8 lg:sticky lg:top-28">
+      <h2 class="font-display text-base font-semibold text-ink mb-5">訂單摘要</h2>
+      <div class="space-y-2.5 mb-5">
+        <div v-for="item in cartItems" :key="item.id" class="flex justify-between text-sm">
+          <span class="text-clay">{{ item.product.name }} × {{ item.quantity }}</span>
+          <span class="text-ink">NT$ {{ (item.product.price * item.quantity).toLocaleString() }}</span>
+        </div>
+      </div>
+      <div class="border-t border-hairline pt-4 space-y-2.5 text-sm">
+        <div class="flex justify-between">
+          <span class="text-clay">商品小計</span>
+          <span class="text-ink">NT$ {{ cartTotal.toLocaleString() }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-clay">運費</span>
+          <span class="text-ink">{{ cartTotal >= 500 ? '免運' : 'NT$ 150' }}</span>
+        </div>
+      </div>
+      <div class="border-t border-hairline pt-4 mt-4 flex justify-between items-center mb-5">
+        <span class="font-bold text-ink text-sm">總計</span>
+        <span class="font-bold text-xl text-camellia">
+          NT$ {{ (cartTotal + (cartTotal >= 500 ? 0 : 150)).toLocaleString() }}
+        </span>
+      </div>
+      <button
+        @click="submitOrder"
+        :disabled="submitting"
+        class="w-full bg-camellia text-paper-raised py-3.5 text-sm font-semibold tracking-wide hover:bg-camellia-dark transition-colors disabled:opacity-50"
+      >
+        {{ submitting ? '處理中...' : '確認送出訂單' }}
+      </button>
+    </div>
+  </div>
+</div>

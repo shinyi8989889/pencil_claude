@@ -1,0 +1,85 @@
+<div id="app" data-product-id="<%= productId %>" class="max-w-7xl mx-auto px-6 md:px-16 py-10">
+  <div v-if="loading" class="flex justify-center py-20">
+    <div class="w-7 h-7 border-2 border-camellia border-t-transparent rounded-full animate-spin"></div>
+  </div>
+
+  <div v-else-if="notFound" class="text-center py-20">
+    <h2 class="font-display text-xl text-ink mb-3">找不到此商品</h2>
+    <a href="/" class="text-camellia hover:text-camellia-dark text-sm underline underline-offset-4">回到首頁</a>
+  </div>
+
+  <template v-else-if="product">
+    <!-- Breadcrumb -->
+    <div class="flex items-center gap-2 text-xs text-clay mb-8">
+      <a href="/" class="hover:text-ink transition-colors">首頁</a>
+      <span>/</span>
+      <span>當季花信</span>
+      <span>/</span>
+      <span class="text-ink">{{ product.name }}</span>
+    </div>
+
+    <div class="flex flex-col md:flex-row gap-14 md:gap-20">
+      <!-- Left: Image -->
+      <div class="md:w-1/2">
+        <div class="relative aspect-square overflow-hidden bg-clay-light">
+          <img
+            :src="product.image_url || 'https://images.unsplash.com/photo-1490750967868-88aa4f44baee?w=600'"
+            :alt="product.name"
+            class="w-full h-full object-cover"
+          />
+          <span class="absolute top-0 left-0 bg-camellia text-paper-raised text-[11px] font-bold tracking-wide px-3.5 py-2">
+            小暑 · 當季直送
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Info -->
+      <div class="md:w-1/2">
+        <h1 class="font-display text-3xl md:text-4xl font-semibold text-ink mb-4">
+          {{ product.name }}
+        </h1>
+
+        <div class="flex items-center gap-4 mb-6">
+          <p class="text-2xl font-bold text-camellia">NT$ {{ product.price.toLocaleString() }}</p>
+          <span class="flex items-center gap-1.5 text-xs text-moss">
+            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+            尚有 {{ product.stock }} 件
+          </span>
+        </div>
+
+        <p class="text-sm leading-8 text-ink/75 mb-8">{{ product.description }}</p>
+
+        <!-- Quantity Selector -->
+        <div class="flex items-center gap-4 mb-8">
+          <span class="text-sm text-clay">數量</span>
+          <div class="flex items-center border border-ink">
+            <button @click="decrease" class="w-9 h-9 flex items-center justify-center hover:bg-paper-raised text-ink transition-colors">–</button>
+            <span class="w-11 h-9 flex items-center justify-center text-sm border-x border-hairline">{{ quantity }}</span>
+            <button @click="increase" class="w-9 h-9 flex items-center justify-center hover:bg-paper-raised text-ink transition-colors">+</button>
+          </div>
+        </div>
+
+        <button
+          @click="addToCart"
+          :disabled="adding || product.stock <= 0"
+          class="w-full bg-camellia text-paper-raised py-3.5 text-sm font-semibold tracking-wide hover:bg-camellia-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {{ product.stock <= 0 ? '已售完' : '加入購物車' }}
+        </button>
+
+        <!-- Purchase Notes -->
+        <div class="mt-10 pt-6 border-t border-hairline">
+          <div class="flex items-center gap-2 mb-3">
+            <%- include('../partials/stamp', { stampClass: 'w-3.5 h-3.5' }) %>
+            <h3 class="text-xs font-bold text-ink">購買須知</h3>
+          </div>
+          <ul class="text-xs text-clay leading-7">
+            <li>· 花材依據季節供應，實際花束可能略有差異</li>
+            <li>· 台北市區可享當日配送服務</li>
+            <li>· 消費滿 NT$ 500 享免運優惠</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>

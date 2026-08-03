@@ -1,0 +1,109 @@
+<div id="app">
+  <div class="min-h-[65vh] flex items-center justify-center px-6 py-14">
+    <div class="w-full max-w-md bg-paper-raised border border-hairline p-10 flex flex-col items-center">
+      <%- include('../partials/stamp', { stampClass: 'w-8 h-8' }) %>
+      <h1 class="font-display text-xl font-semibold text-ink text-center mt-4">花漾生活</h1>
+      <p class="text-xs text-clay text-center mt-1 mb-7">寫下你的第一封花信</p>
+
+      <!-- Tabs -->
+      <div class="flex w-full mb-7 border-b border-ink">
+        <button
+          @click="activeTab = 'login'; errors = {}"
+          class="flex-1 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px"
+          :class="activeTab === 'login' ? 'border-camellia text-ink font-bold' : 'border-transparent text-clay'"
+        >
+          登入
+        </button>
+        <button
+          @click="activeTab = 'register'; errors = {}"
+          class="flex-1 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px"
+          :class="activeTab === 'register' ? 'border-camellia text-ink font-bold' : 'border-transparent text-clay'"
+        >
+          註冊
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form v-if="activeTab === 'login'" @submit.prevent="handleLogin" class="w-full space-y-5">
+        <div>
+          <label class="block text-xs text-clay mb-1.5">Email</label>
+          <input
+            v-model="loginForm.email"
+            type="email"
+            placeholder="請輸入 Email"
+            class="w-full bg-transparent border-b px-1 py-2 text-sm text-ink placeholder:text-clay-light focus:outline-none focus:border-camellia"
+            :class="errors.email ? 'border-camellia' : 'border-ink'"
+          />
+          <p v-if="errors.email" class="text-camellia text-xs mt-1.5">{{ errors.email }}</p>
+        </div>
+
+        <div>
+          <label class="block text-xs text-clay mb-1.5">密碼</label>
+          <input
+            v-model="loginForm.password"
+            type="password"
+            placeholder="請輸入密碼"
+            class="w-full bg-transparent border-b px-1 py-2 text-sm text-ink placeholder:text-clay-light focus:outline-none focus:border-camellia"
+            :class="errors.password ? 'border-camellia' : 'border-ink'"
+          />
+          <p v-if="errors.password" class="text-camellia text-xs mt-1.5">{{ errors.password }}</p>
+        </div>
+
+        <button
+          type="submit"
+          :disabled="submitting"
+          class="w-full bg-camellia text-paper-raised py-3.5 text-sm font-semibold tracking-wide hover:bg-camellia-dark transition-colors disabled:opacity-50"
+        >
+          {{ submitting ? '登入中...' : '登入' }}
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form v-else @submit.prevent="handleRegister" class="w-full space-y-5">
+        <div>
+          <label class="block text-xs text-clay mb-1.5">姓名</label>
+          <input
+            v-model="registerForm.name"
+            type="text"
+            placeholder="請輸入姓名"
+            class="w-full bg-transparent border-b px-1 py-2 text-sm text-ink placeholder:text-clay-light focus:outline-none focus:border-camellia"
+            :class="errors.name ? 'border-camellia' : 'border-ink'"
+          />
+          <p v-if="errors.name" class="text-camellia text-xs mt-1.5">{{ errors.name }}</p>
+        </div>
+
+        <div>
+          <label class="block text-xs text-clay mb-1.5">Email</label>
+          <input
+            v-model="registerForm.email"
+            type="email"
+            placeholder="請輸入 Email"
+            class="w-full bg-transparent border-b px-1 py-2 text-sm text-ink placeholder:text-clay-light focus:outline-none focus:border-camellia"
+            :class="errors.email ? 'border-camellia' : 'border-ink'"
+          />
+          <p v-if="errors.email" class="text-camellia text-xs mt-1.5">{{ errors.email }}</p>
+        </div>
+
+        <div>
+          <label class="block text-xs text-clay mb-1.5">密碼</label>
+          <input
+            v-model="registerForm.password"
+            type="password"
+            placeholder="至少 6 個字元"
+            class="w-full bg-transparent border-b px-1 py-2 text-sm text-ink placeholder:text-clay-light focus:outline-none focus:border-camellia"
+            :class="errors.password ? 'border-camellia' : 'border-ink'"
+          />
+          <p v-if="errors.password" class="text-camellia text-xs mt-1.5">{{ errors.password }}</p>
+        </div>
+
+        <button
+          type="submit"
+          :disabled="submitting"
+          class="w-full bg-camellia text-paper-raised py-3.5 text-sm font-semibold tracking-wide hover:bg-camellia-dark transition-colors disabled:opacity-50"
+        >
+          {{ submitting ? '註冊中...' : '註冊' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
